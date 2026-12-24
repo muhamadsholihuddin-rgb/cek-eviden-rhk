@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RHK Final 2026</title>
+<meta name="description" content="Hitung jumlah berkas eviden RHK 1 sampai 9 tahun 2026 dari tautan folder Google Drive.">
+<style>
+  :root{
+    --navy:#0b2a3c; --teal:#0e6b6e; --teal2:#12948f; --gold:#c9a24b;
+    --bg:#f4f1ea; --card:#ffffff; --ink:#1c2b33; --muted:#64757d;
+    --red:#c0392b; --redbg:#fdecea; --green:#1e7d4f; --line:#e5ded0;
+    --shadow:0 10px 30px rgba(11,42,60,.10);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:linear-gradient(180deg,#0b2a3c 0,#0e4a52 340px,var(--bg) 340px);color:var(--ink);min-height:100vh}
+  .wrap{max-width:980px;margin:0 auto;padding:28px 16px 56px}
+  header{color:#fff;text-align:center;padding:18px 8px 26px}
+  .badge{display:inline-block;border:1px solid rgba(201,162,75,.7);color:#ecd9a8;border-radius:999px;
+    padding:4px 14px;font-size:12px;letter-spacing:.18em;text-transform:uppercase}
+  h1{margin:14px 0 6px;font-size:clamp(26px,6vw,40px);font-weight:700;letter-spacing:.01em}
+  h1 .gold{color:var(--gold)}
+  header p{margin:0;color:#cfe0e2;font-size:15px}
+  .panel{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:20px}
+  label{font-weight:600;font-size:14px;display:block;margin-bottom:8px}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  input[type=url]{flex:1 1 260px;padding:14px 16px;border:1.5px solid var(--line);border-radius:12px;
+    font-size:15px;outline:none;background:#fbfaf7}
+  input[type=url]:focus{border-color:var(--teal2);background:#fff}
+  button{border:0;border-radius:12px;padding:14px 22px;font-size:15px;font-weight:700;cursor:pointer}
+  .primary{background:linear-gradient(135deg,var(--teal),var(--teal2));color:#fff}
+  .primary:disabled{opacity:.55;cursor:wait}
+  .ghost{background:#eef3f2;color:var(--teal);border:1px solid #d5e2df}
+  .hint{color:var(--muted);font-size:13px;margin-top:10px;line-height:1.55}
+  .error{display:none;margin-top:14px;background:var(--redbg);border:1px solid #f2c4bd;color:#8c2b20;
+    border-radius:12px;padding:13px 16px;font-size:14px;line-height:1.55}
+  .loading{display:none;margin-top:16px;text-align:center;color:var(--muted);font-size:14px}
+  .spin{width:34px;height:34px;border:4px solid #dbe7e4;border-top-color:var(--teal);border-radius:50%;
+    margin:0 auto 10px;animation:putar .8s linear infinite}
+  @keyframes putar{to{transform:rotate(360deg)}}
+  #hasil{display:none;margin-top:22px}
+  .summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+  .stat{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:16px;text-align:center;
+    border-top:3px solid var(--gold)}
+  .stat .num{font-size:32px;font-weight:800;color:var(--navy)}
+  .stat .lbl{font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-top:2px}
+  .stat.warn{border-top-color:var(--red)} .stat.warn .num{color:var(--red)}
+  .folder-name{text-align:center;color:var(--muted);font-size:14px;margin:4px 0 16px;word-break:break-word}
+  .folder-name b{color:var(--navy)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+  .rhk{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:16px;text-align:center;
+    border:1.5px solid transparent}
+  .rhk .no{font-size:13px;font-weight:700;letter-spacing:.14em;color:var(--teal);text-transform:uppercase}
+  .rhk .count{font-size:40px;font-weight:800;color:var(--navy);line-height:1.15}
+  .rhk .unit{font-size:12.5px;color:var(--muted)}
+  .rhk.empty{border-color:#f0b8b0;background:var(--redbg)}
+  .rhk.empty .count{color:var(--red)}
+  .rhk.empty .unit{color:var(--red);font-weight:700}
+  .bar{height:6px;background:#ece7da;border-radius:99px;margin-top:12px;overflow:hidden}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--gold));border-radius:99px}
+  details{background:var(--card);border-radius:16px;box-shadow:var(--shadow);margin-top:12px;overflow:hidden}
+  summary{cursor:pointer;padding:15px 18px;font-weight:700;color:var(--navy);list-style:none;
+    display:flex;justify-content:space-between;align-items:center;gap:10px}
+  summary::-webkit-details-marker{display:none}
+  summary .pill{background:#eef3f2;color:var(--teal);border-radius:999px;padding:2px 12px;font-size:13px;white-space:nowrap}
+  summary .pill.red{background:var(--redbg);color:var(--red)}
+  .files{border-top:1px solid var(--line);padding:8px 18px 14px}
+  .files a{display:block;padding:8px 0;border-bottom:1px dashed #eee6d6;color:var(--ink);
+    text-decoration:none;font-size:14px;word-break:break-word}
+  .files a:last-child{border-bottom:0}
+  .files a:hover{color:var(--teal)}
+  .files .path{display:block;color:var(--muted);font-size:12px;margin-top:1px}
+  .empty-note{padding:6px 0 10px;color:var(--red);font-size:14px}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;justify-content:center}
+  .note{color:var(--muted);font-size:13px;text-align:center;margin-top:16px;line-height:1.6}
+  footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:30px}
+  @media (max-width:520px){ .grid{grid-template-columns:repeat(3,1fr)} .rhk .count{font-size:30px}
+    .rhk{padding:12px 6px} button{flex:1} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="badge">PKH · Eviden Tahunan</span>
+    <h1>RHK <span class="gold">Final</span> 2026</h1>
+    <p>Tempel tautan folder Drive, jumlah berkas RHK 1–9 terhitung otomatis.</p>
+  </header>
+
+  <section class="panel">
+    <label for="link">Tautan folder Google Drive RHK tahunan</label>
+    <div class="row">
+      <input id="link" type="url" inputmode="url" autocomplete="off"
+        placeholder="https://drive.google.com/drive/folders/...">
+      <button id="cek" class="primary">Cek Eviden</button>
+    </div>
+    <p class="hint">Folder harus dibuka lewat tautan: di Google Drive pilih <b>Bagikan → Siapa saja yang
+      memiliki link</b>. Subfolder RHK dan bulan di dalamnya ikut dibaca. Aplikasi ini hanya membaca,
+      tidak menyimpan data apa pun.</p>
+    <div id="error" class="error" role="alert"></div>
+    <div id="loading" class="loading"><div class="spin"></div>Membaca folder dan subfoldernya…</div>
+  </section>
+
+  <section id="hasil">
+    <p class="folder-name" id="folderName"></p>
+    <div class="summary" id="summary"></div>
+    <div class="grid" id="grid"></div>
+    <div id="details"></div>
+    <div class="actions">
+      <button id="salin" class="ghost">Salin Ringkasan</button>
+      <button id="cetak" class="ghost">Cetak / Simpan PDF</button>
+    </div>
+    <p class="note" id="note"></p>
+  </section>
+
+  <footer>RHK Final 2026 · RHK kosong ditandai merah</footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let lastResult = null;
+
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+async function cek(){
+  const url = $('link').value.trim();
+  $('error').style.display='none';
+  if(!url){ tampilError('Tempel dulu tautan folder Google Drive-nya.'); return; }
+  $('cek').disabled = true;
+  $('loading').style.display='block';
+  $('hasil').style.display='none';
+  try{
+    const res = await fetch('/api/cek?url=' + encodeURIComponent(url));
+    const data = await res.json();
+    if(!data.ok) throw new Error(data.error || 'Gagal membaca folder.');
+    lastResult = data;
+    tampilHasil(data);
+  }catch(e){
+    tampilError(e.message || 'Gagal membaca folder. Periksa tautan dan pengaturan berbaginya.');
+  }finally{
+    $('cek').disabled = false;
+    $('loading').style.display='none';
+  }
+}
+
+function tampilError(pesan){
+  $('error').textContent = pesan;
+  $('error').style.display='block';
+}
+
+function daftarBerkas(files){
+  if(!files.length) return '<p class="empty-note">Belum ada berkas. RHK ini masih kosong.</p>';
+  return files.map(f =>
+    `<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.name)}` +
+    (f.path ? `<span class="path">${esc(f.path)}</span>` : '') + `</a>`
+  ).join('');
+}
+
+function tampilHasil(d){
+  const kosong = [];
+  let maks = 1;
+  for(let i=1;i<=9;i++){ maks = Math.max(maks, d.perRhk[i].count); if(!d.perRhk[i].count) kosong.push(i); }
+
+  $('folderName').innerHTML = 'Folder: <b>' + esc(d.rootTitle || '(tanpa nama)') + '</b>';
+
+  $('summary').innerHTML =
+    `<div class="stat"><div class="num">${d.totalCounted}</div><div class="lbl">Total Berkas RHK</div></div>` +
+    `<div class="stat"><div class="num">${9 - kosong.length}/9</div><div class="lbl">RHK Terisi</div></div>` +
+    `<div class="stat ${kosong.length ? 'warn' : ''}"><div class="num">${kosong.length}</div><div class="lbl">RHK Kosong</div></div>` +
+    `<div class="stat"><div class="num">${d.foldersVisited}</div><div class="lbl">Folder Dibaca</div></div>`;
+
+  $('grid').innerHTML = Array.from({length:9},(_,k)=>k+1).map(i=>{
+    const c = d.perRhk[i].count;
+    return `<div class="rhk ${c ? '' : 'empty'}">
+      <div class="no">RHK ${i}</div>
+      <div class="count">${c}</div>
+      <div class="unit">${c ? 'berkas' : 'KOSONG'}</div>
+      <div class="bar"><i style="width:${Math.round(c/maks*100)}%"></i></div>
+    </div>`;
+  }).join('');
+
+  let det = '';
+  for(let i=1;i<=9;i++){
+    const c = d.perRhk[i].count;
+    det += `<details ${c ? '' : 'open'}>
+      <summary><span>RHK ${i}</span><span class="pill ${c ? '' : 'red'}">${c} berkas</span></summary>
+      <div class="files">${daftarBerkas(d.perRhk[i].files)}</div>
+    </details>`;
+  }
+  if(d.unknown.length){
+    det += `<details><summary><span>Belum terdeteksi RHK-nya</span>
+      <span class="pill red">${d.unknown.length} berkas</span></summary>
+      <div class="files">${daftarBerkas(d.unknown)}</div></details>`;
+  }
+  if(d.excludedOtherYear.length){
+    det += `<details><summary><span>Di luar tahun 2026 (tidak dihitung)</span>
+      <span class="pill">${d.excludedOtherYear.length} berkas</span></summary>
+      <div class="files">${daftarBerkas(d.excludedOtherYear)}</div></details>`;
+  }
+  $('details').innerHTML = det;
+
+  const catatan = [];
+  if(kosong.length) catatan.push('RHK yang masih kosong: ' + kosong.join(', ') + '.');
+  else catatan.push('Semua RHK 1–9 sudah terisi. Mantap!');
+  if(d.unknown.length) catatan.push(d.unknown.length + ' berkas belum terdeteksi RHK-nya — periksa nama folder/berkasnya (mis. beri nama "RHK 1", "RHK 2", dst).');
+  if(d.inaccessible.length) catatan.push(d.inaccessible.length + ' subfolder tidak bisa dibaca (belum dibuka lewat tautan).');
+  if(d.truncated) catatan.push('Folder sangat besar, pembacaan dibatasi — hasil mungkin belum lengkap.');
+  catatan.push('Dicek ' + new Date(d.checkedAt).toLocaleString('id-ID') + '.');
+  $('note').textContent = catatan.join(' ');
+
+  $('hasil').style.display='block';
+  $('hasil').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+// Tautan bisa dibagikan dengan ?folder=<tautan Drive> agar langsung dicek.
+const paramFolder = new URLSearchParams(location.search).get('folder');
+if(paramFolder){ $('link').value = paramFolder; cek(); }
+
+$('cek').addEventListener('click', cek);
+$('link').addEventListener('keydown', e => { if(e.key === 'Enter') cek(); });
+$('cetak').addEventListener('click', () => window.print());
+$('salin').addEventListener('click', async () => {
+  if(!lastResult) return;
+  const d = lastResult;
+  const baris = ['RHK Final 2026 — ' + (d.rootTitle || 'Folder Drive')];
+  for(let i=1;i<=9;i++) baris.push(`RHK ${i}: ${d.perRhk[i].count} berkas${d.perRhk[i].count ? '' : ' (KOSONG)'}`);
+  baris.push('Total: ' + d.totalCounted + ' berkas');
+  try{
+    await navigator.clipboard.writeText(baris.join('\n'));
+    $('salin').textContent = 'Tersalin ✓';
+    setTimeout(()=> $('salin').textContent = 'Salin Ringkasan', 2000);
+  }catch(e){ tampilError('Gagal menyalin. Salin manual dari tabel di atas.'); }
+});
+</script>
+</body>
+</html>
