@@ -57,6 +57,9 @@
   .rhk.empty{border-color:#f0b8b0;background:var(--redbg)}
   .rhk.empty .count{color:var(--red)}
   .rhk.empty .unit{color:var(--red);font-weight:700}
+  .rhk .target{font-size:12.5px;color:var(--muted);margin-top:3px}
+  .rhk .status{font-size:12px;font-weight:700;margin-top:5px}
+  .rhk .status.ok{color:var(--green)} .rhk .status.kurang{color:#b7791f}
   .bar{height:6px;background:#ece7da;border-radius:99px;margin-top:12px;overflow:hidden}
   .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--gold));border-radius:99px}
   details{background:var(--card);border-radius:16px;box-shadow:var(--shadow);margin-top:12px;overflow:hidden}
@@ -119,6 +122,8 @@
 <script>
 const $ = id => document.getElementById(id);
 let lastResult = null;
+// Target tahunan SKP 2026 per RHK (laporan; RHK 6 dan 9 target persen).
+const TARGET = {1:12, 2:180, 3:24, 4:24, 5:36, 6:'100%', 7:12, 8:24, 9:'100%'};
 
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
@@ -171,19 +176,33 @@ function tampilHasil(d){
 
   $('grid').innerHTML = Array.from({length:9},(_,k)=>k+1).map(i=>{
     const c = d.perRhk[i].count;
+    const t = TARGET[i];
+    let status, persen;
+    if(typeof t === 'number'){
+      persen = Math.min(100, Math.round(c/t*100));
+      status = c >= t ? '<div class="status ok">Target tercapai</div>'
+                       : `<div class="status kurang">Kurang ${t-c} lagi</div>`;
+    }else{
+      persen = c ? 100 : 0;
+      status = c ? '<div class="status ok">Target 100%</div>'
+                 : '<div class="status kurang">Belum ada berkas</div>';
+    }
     return `<div class="rhk ${c ? '' : 'empty'}">
       <div class="no">RHK ${i}</div>
       <div class="count">${c}</div>
       <div class="unit">${c ? 'berkas' : 'KOSONG'}</div>
-      <div class="bar"><i style="width:${Math.round(c/maks*100)}%"></i></div>
+      <div class="target">Target ${typeof t === 'number' ? t + ' laporan' : t}</div>
+      ${status}
+      <div class="bar"><i style="width:${persen}%"></i></div>
     </div>`;
   }).join('');
 
   let det = '';
   for(let i=1;i<=9;i++){
     const c = d.perRhk[i].count;
+    const t = TARGET[i];
     det += `<details ${c ? '' : 'open'}>
-      <summary><span>RHK ${i}</span><span class="pill ${c ? '' : 'red'}">${c} berkas</span></summary>
+      <summary><span>RHK ${i}</span><span class="pill ${c ? '' : 'red'}">${c} / ${typeof t === 'number' ? t : t} berkas</span></summary>
       <div class="files">${daftarBerkas(d.perRhk[i].files)}</div>
     </details>`;
   }
@@ -223,7 +242,10 @@ $('salin').addEventListener('click', async () => {
   if(!lastResult) return;
   const d = lastResult;
   const baris = ['RHK Final 2026 — ' + (d.rootTitle || 'Folder Drive')];
-  for(let i=1;i<=9;i++) baris.push(`RHK ${i}: ${d.perRhk[i].count} berkas${d.perRhk[i].count ? '' : ' (KOSONG)'}`);
+  for(let i=1;i<=9;i++){
+    const c = d.perRhk[i].count, t = TARGET[i];
+    baris.push(`RHK ${i}: ${c} / ${typeof t === 'number' ? t + ' laporan' : t}${c ? '' : ' (KOSONG)'}${typeof t === 'number' && c < t ? ' kurang ' + (t-c) : ''}`);
+  }
   baris.push('Total: ' + d.totalCounted + ' berkas');
   try{
     await navigator.clipboard.writeText(baris.join('\n'));
