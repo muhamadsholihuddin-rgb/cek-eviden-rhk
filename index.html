@@ -50,7 +50,14 @@
   .folder-name b{color:var(--navy)}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
   .rhk{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:16px;text-align:center;
-    border:1.5px solid transparent}
+    border:1.5px solid transparent;position:relative;overflow:hidden}
+  .rhk.tercapai{border-color:#e8d5a8;background:linear-gradient(180deg,#fffdf4,#fff)}
+  .stempel{position:absolute;top:8px;right:8px;width:52px;height:52px;border:2.5px solid var(--gold);
+    border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    transform:rotate(12deg);color:#9a7b2d;background:rgba(201,162,75,.10);line-height:1}
+  .stempel .piala{font-size:20px}
+  .stempel .kata{font-size:7.5px;font-weight:800;letter-spacing:.12em;margin-top:2px}
+  .bintang{color:var(--gold);font-size:14px;letter-spacing:3px;margin-top:4px}
   .rhk .no{font-size:13px;font-weight:700;letter-spacing:.14em;color:var(--teal);text-transform:uppercase}
   .rhk .count{font-size:40px;font-weight:800;color:var(--navy);line-height:1.15}
   .rhk .unit{font-size:12.5px;color:var(--muted)}
@@ -177,22 +184,30 @@ function tampilHasil(d){
   $('grid').innerHTML = Array.from({length:9},(_,k)=>k+1).map(i=>{
     const c = d.perRhk[i].count;
     const t = TARGET[i];
-    let status, persen;
+    let status, persen, tercapai;
     if(typeof t === 'number'){
       persen = Math.min(100, Math.round(c/t*100));
-      status = c >= t ? '<div class="status ok">Target tercapai</div>'
+      tercapai = c >= t;
+      status = tercapai ? '<div class="status ok">Target tercapai</div>'
                        : `<div class="status kurang">Kurang ${t-c} lagi</div>`;
     }else{
       persen = c ? 100 : 0;
+      tercapai = !!c;
       status = c ? '<div class="status ok">Target 100%</div>'
                  : '<div class="status kurang">Belum ada berkas</div>';
     }
-    return `<div class="rhk ${c ? '' : 'empty'}">
+    const stempel = tercapai
+      ? '<div class="stempel" title="Target tercapai"><span class="piala">🏆</span><span class="kata">TERCAPAI</span></div>'
+      : '';
+    const bintang = tercapai ? '<div class="bintang">★ ★ ★</div>' : '';
+    return `<div class="rhk ${c ? '' : 'empty'} ${tercapai ? 'tercapai' : ''}">
+      ${stempel}
       <div class="no">RHK ${i}</div>
       <div class="count">${c}</div>
       <div class="unit">${c ? 'berkas' : 'KOSONG'}</div>
       <div class="target">Target ${typeof t === 'number' ? t + ' laporan' : t}</div>
       ${status}
+      ${bintang}
       <div class="bar"><i style="width:${persen}%"></i></div>
     </div>`;
   }).join('');
